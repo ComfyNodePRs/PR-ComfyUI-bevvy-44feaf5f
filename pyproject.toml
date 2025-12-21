@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "comfyui-bevvy"
+version = "0.1.0"
+description = "ComfyUI custom node that saves images as WebP."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Caliborn" }]
+dependencies = ["numpy", "Pillow"]
+
+[tool.setuptools]
+py-modules = ["webp_save"]
