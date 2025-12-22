@@ -11,6 +11,30 @@ from comfy.cli_args import args
 
 
 class SaveImageWebP:
+    @staticmethod
+    def _next_webp_counter(full_output_folder, filename_prefix, fallback_counter):
+        try:
+            entries = os.listdir(full_output_folder)
+        except FileNotFoundError:
+            return fallback_counter
+
+        max_counter = -1
+        for entry in entries:
+            if not entry.startswith(filename_prefix) or not entry.endswith(".webp"):
+                continue
+            name_no_ext = entry[: -len(".webp")]
+            underscore_index = name_no_ext.rfind("_")
+            if underscore_index == -1:
+                continue
+            counter_str = name_no_ext[underscore_index + 1 :]
+            if counter_str.isdigit():
+                max_counter = max(max_counter, int(counter_str))
+
+        if max_counter >= 0:
+            return max(fallback_counter, max_counter + 1)
+
+        return fallback_counter
+
     @classmethod
     def INPUT_TYPES(cls):
         return {
@@ -83,6 +107,9 @@ class SaveImageWebP:
             )
 
             filename_with_batch_num = filename.replace("%batch_num%", str(batch_number))
+            counter = self._next_webp_counter(
+                full_output_folder, resolved_prefix, counter
+            )
             file_name = f"{filename_with_batch_num}_{counter:05}.webp"
             file_path = os.path.join(full_output_folder, file_name)
 
